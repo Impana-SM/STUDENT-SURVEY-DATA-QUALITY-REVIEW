@@ -146,24 +146,6 @@ Detailed instructions: `study_materials/excel_project_walkthrough.md`
 
 ---
 
-## Study Order (Recommended)
-
-1. `study_materials/project_overview.md`
-2. `study_materials/business_problem.md`
-3. `study_materials/dataset_column_dictionary.md`
-4. `study_materials/project_end_to_end_explanation.md`
-5. `study_materials/pandas_beginner_guide.md`
-6. `study_materials/five_validation_checks.md`
-7. `study_materials/data_cleaning_explanation.md`
-8. `study_materials/python_code_explanation.md`
-9. `study_materials/excel_beginner_guide.md`
-10. `study_materials/excel_project_walkthrough.md`
-11. `study_materials/practical_exercises.md`
-12. `study_materials/exercise_answers.md`
-13. `study_materials/project_interview_questions.md`
-
----
-
 ## Technologies Used
 
 | Tool | Version | Purpose |
