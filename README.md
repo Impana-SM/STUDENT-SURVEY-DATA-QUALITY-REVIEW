@@ -74,20 +74,6 @@ student-survey-data-quality-review/
 │   ├── chart5_before_after_quality.png
 │   └── chart6_rating_distributions.png
 │
-├── study_materials/
-│   ├── project_overview.md
-│   ├── business_problem.md
-│   ├── dataset_column_dictionary.md
-│   ├── data_cleaning_explanation.md
-│   ├── five_validation_checks.md
-│   ├── python_code_explanation.md
-│   ├── pandas_beginner_guide.md
-│   ├── excel_beginner_guide.md
-│   ├── excel_project_walkthrough.md
-│   ├── project_end_to_end_explanation.md
-│   ├── project_interview_questions.md  ← 25 Q&A for interviews
-│   ├── practical_exercises.md
-│   └── exercise_answers.md
 │
 ├── README.md           ← This file
 ├── requirements.txt    ← Python packages needed
@@ -142,7 +128,6 @@ After running all Python scripts:
 4. Create charts from your Pivot Tables
 5. Add slicers for interactive filtering (optional)
 
-Detailed instructions: `study_materials/excel_project_walkthrough.md`
 
 ---
 
