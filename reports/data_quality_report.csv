@@ -1,0 +1,17 @@
+Metric,Value,Notes
+Original Record Count,150,"Synthetic dataset, 150 rows"
+Duplicate Records Found,4,Exact row duplicates
+Duplicate Records Removed,4,Kept first occurrence
+Missing Cells (Original),15,Blank cells across all columns
+Missing Age Filled,1,Filled with column median
+Missing Rating Cells Filled,4,Filled with column median
+Missing Category Cells Filled,6,Filled with column mode
+Missing Text Cells Filled,2,Filled with 'Not Provided'
+Dept Labels Standardised,10,Using documented mapping dict
+Sat Labels Standardised,144,Using documented mapping dict
+Date Formats Corrected,4,Converted to YYYY-MM-DD
+Dates Unparseable (Flagged),1,Could not determine correct date
+Records with Invalid Ratings (Flagged),8,Values outside 1-5 range
+Records with Invalid Age (Flagged),0,Values outside 15-35 range
+Final Cleaned Record Count,138,Records ready for analysis
+Total Flagged/Rejected Records,8,Saved to rejected_or_flagged_records.csv

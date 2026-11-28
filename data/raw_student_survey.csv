@@ -1,0 +1,151 @@
+Student_ID,Age,Gender,Department,Year_of_Study,Satisfaction_Level,Course_Feedback,Teaching_Rating,Campus_Facilities_Rating,Response_Date
+STU0001,19.0,Male,Electronics,2.0,Satisfied,Need more practical sessions,1.0,5.0,2024-03-30
+STU0002,24.0,Male,Computer Science,1.0,Satisfied,Very helpful faculty,5.0,5.0,2024-01-28
+STU0003,21.0,Other,computer science,4.0,Satisfied,Great learning experience,5.0,3.0,2024-01-07
+STU0004,20.0,Other,Mechanical,3.0,Neutral,Need more practical sessions,0.0,3.0,2024-04-14
+STU0005,19.0,Female,Computer Science,3.0,Neutral,Very well organized,3.0,1.0,2025-04-15
+STU0006,19.0,Female,Computer Science,3.0,Very Dissatisfied,Satisfactory overall,,2.0,2025-12-22
+STU0007,19.0,Male,Information Science,3.0,Very Satisfied,Very helpful faculty,1.0,4.0,2024-10-11
+STU0008,25.0,Other,Electronics,2.0,very satisfied,Satisfactory overall,2.0,3.0,2025-12-19
+STU0009,19.0,Other,Information Science,2.0,Satisfied,Great learning experience,4.0,3.0,2025-10-17
+STU0010,21.0,Other,Electronics,1.0,Satisfied,Excellent course content,3.0,4.0,28-11-2024
+STU0011,,Male,Civil,3.0,Satisfied,Great learning experience,4.0,4.0,2024-05-26
+STU0012,22.0,Male,Information Science,3.0,Very Dissatisfied,Needs improvement,5.0,4.0,2025-01-05
+STU0013,21.0,Male,Civil,4.0,Very Satisfied,Excellent course content,1.0,2.0,2025-10-04
+STU0014,20.0,Other,Mechanical,1.0,Dissatisfied,Needs improvement,5.0,4.0,2025-06-25
+STU0015,22.0,Other,Computer Science,1.0,Very Dissatisfied,More resources needed,3.0,1.0,2024-10-27
+STU0016,24.0,Male,COMPUTER SCIENCE,1.0,Neutral,Average course structure,2.0,5.0,2024-04-18
+STU0017,22.0,Other,Civil,2.0,Satisfied,Satisfactory overall,6.0,5.0,2025-06-27
+STU0018,18.0,Other,Electronics,4.0,Very Satisfied,Good teaching methods,3.0,3.0,2024-09-02
+STU0019,18.0,Male,Civil,1.0,,Great learning experience,1.0,5.0,2024-05-08
+STU0020,20.0,Other,Mechanical,2.0,SATISFIED,Average course structure,5.0,4.0,2024-08-04
+STU0021,21.0,Other,Electronics,4.0,Neutral,Great learning experience,5.0,4.0,2024-05-03
+STU0022,21.0,Male,Computer Science,3.0,Very Satisfied,Very well organized,5.0,2.0,2025-08-25
+STU0023,21.0,,Computer Science,1.0,Satisfied,Good teaching methods,1.0,3.0,2024-03-13
+STU0024,21.0,Female,Mechanical,2.0,Very Dissatisfied,Need more practical sessions,5.0,5.0,11/15/2024
+STU0025,21.0,Female,Mechanical,2.0,Very Satisfied,Good teaching methods,4.0,3.0,2025-03-09
+STU0026,24.0,Female,Computer Science,1.0,Very Satisfied,Needs improvement,3.0,1.0,2024-09-11
+STU0027,21.0,Male,Civil,4.0,Satisfied,Needs improvement,2.0,3.0,2025-04-18
+STU0028,21.0,Male,Mechanical,1.0,Very Satisfied,Average course structure,1.0,1.0,2024-08-30
+STU0029,20.0,Female,CS,4.0,Satisfied,Needs improvement,1.0,2.0,2025-01-23
+STU0030,18.0,Female,Electronics,4.0,Neutral,Needs improvement,5.0,0.0,2024-06-07
+STU0031,21.0,Female,Information Science,1.0,Very Dissatisfied,Average course structure,1.0,,2024-02-28
+STU0032,18.0,Other,Mechanical,2.0,satisfied ,Average course structure,1.0,2.0,2024-03-11
+STU0033,19.0,Other,Information Science,4.0,Very Satisfied,Very well organized,2.0,5.0,2025-08-31
+STU0034,18.0,Other,Computer Science,4.0,Very Dissatisfied,Very well organized,5.0,3.0,2024-09-24
+STU0035,21.0,Other,Electronics,2.0,Neutral,Needs improvement,2.0,3.0,2025-04-13
+STU0036,23.0,Male,,4.0,Very Dissatisfied,Very well organized,1.0,1.0,2025-07-04
+STU0037,21.0,Other,Electronics,2.0,Neutral,Good teaching methods,2.0,3.0,2024-10-18
+STU0038,20.0,Female,Civil,3.0,Very Dissatisfied,Average course structure,1.0,5.0,2024.07.20
+STU0039,19.0,Male,Electronics,1.0,Very Satisfied,Average course structure,2.0,3.0,2024-10-15
+STU0040,21.0,Other,Electronics,2.0,Neutral,Average course structure,4.0,3.0,2024-02-22
+STU0041,19.0,Other,Mechanical,3.0,Very Satisfied,Excellent course content,3.0,2.0,2025-10-14
+STU0042,22.0,Male,information science,4.0,Very Dissatisfied,Excellent course content,1.0,1.0,2025-12-08
+STU0043,20.0,Other,Computer Science,3.0,Very Dissatisfied,Average course structure,2.0,7.0,2024-05-10
+STU0044,18.0,Female,Electronics,1.0,Neutral ,Very helpful faculty,2.0,1.0,2024-12-28
+STU0045,24.0,Other,Information Science,2.0,Satisfied,Need more practical sessions,4.0,1.0,2024-07-02
+STU0046,23.0,Female,Information Science,3.0,Satisfied,,4.0,1.0,2025-04-26
+STU0047,21.0,Male,Mechanical,3.0,Neutral,Very helpful faculty,2.0,1.0,2025-11-06
+STU0048,21.0,Female,Electronics,3.0,Very Satisfied,More resources needed,3.0,5.0,2025-02-13
+STU0049,23.0,Male,Computer Science,3.0,,Very well organized,3.0,1.0,2024-04-21
+STU0050,24.0,Female,Electronics,4.0,Very Dissatisfied,Average course structure,1.0,4.0,2025-08-13
+STU0051,21.0,Female,Computer Science,4.0,Very Satisfied,Average course structure,5.0,2.0,2025-01-07
+STU0052,24.0,Male,Electronics,3.0,Very Satisfied,More resources needed,5.0,3.0,20-Aug-2024
+STU0053,24.0,Female,Mechanical,3.0,Very Dissatisfied,Need more practical sessions,2.0,4.0,2025-11-11
+STU0054,24.0,Other,Information Science,3.0,Dissatisfied,Average course structure,1.0,3.0,2024-10-20
+STU0055,21.0,Female,ISE,3.0,Dissatisfied,Great learning experience,4.0,2.0,2025-06-07
+STU0056,25.0,Other,Information Science,1.0,dissatisfied,Average course structure,5.0,3.0,2024-04-05
+STU0057,21.0,Other,Electronics,2.0,Satisfied,Need more practical sessions,-1.0,1.0,2024-09-07
+STU0058,25.0,Other,Computer Science,4.0,Dissatisfied,Very well organized,2.0,4.0,2025-05-21
+STU0059,24.0,Male,Information Science,1.0,Very Satisfied,Needs improvement,2.0,2.0,
+STU0060,25.0,Male,Civil,2.0,Very Satisfied,Great learning experience,2.0,4.0,2025-11-14
+STU0061,23.0,Female,Civil,4.0,Very Dissatisfied,Great learning experience,2.0,4.0,2025-04-05
+STU0062,22.0,Male,Electronics,4.0,Satisfied,More resources needed,,1.0,2025-12-31
+STU0063,22.0,Male,Electronics,3.0,Neutral,Average course structure,1.0,2.0,2024-06-03
+STU0064,21.0,Female,Information Science,2.0,Very Satisfied,Needs improvement,4.0,3.0,2025-07-09
+STU0065,25.0,Female,Computer Science,2.0,Dissatisfied,Needs improvement,5.0,1.0,2025-08-12
+STU0066,24.0,Female,Computer Science,3.0,Neutral,Needs improvement,4.0,5.0,InvalidDate
+STU0067,21.0,Female,Information Science,3.0,Dissatisfied,Great learning experience,1.0,4.0,2024-12-10
+STU0068,24.0,Other,Information science,4.0,Satisfied,Very well organized,5.0,1.0,2025-02-07
+STU0069,18.0,Male,Mechanical,2.0,Very Dissatisfied ,Need more practical sessions,1.0,3.0,2025-01-23
+STU0070,23.0,Male,Mechanical,3.0,Neutral,Needs improvement,3.0,4.0,2024-09-15
+STU0071,19.0,Female,Computer Science,1.0,Neutral,Very helpful faculty,1.0,10.0,2024-02-01
+STU0072,21.0,Male,Computer Science,2.0,Satisfied,Need more practical sessions,4.0,1.0,2025-07-31
+STU0073,21.0,Female,Electronics,3.0,Satisfied,Very well organized,5.0,1.0,2024-06-16
+STU0074,22.0,Male,Civil,1.0,Neutral,Very well organized,4.0,4.0,2024-07-22
+STU0075,19.0,Other,Information Science,1.0,Neutral,Very well organized,1.0,,2024-02-12
+STU0076,23.0,Other,Mechanical,3.0,Very Satisfied,Average course structure,3.0,1.0,2025-03-06
+STU0077,25.0,Male,Mechanical,3.0,Dissatisfied,Need more practical sessions,4.0,2.0,2025-06-18
+STU0078,22.0,Other,Civil,4.0,Dissatisfied,Needs improvement,5.0,3.0,2024-11-26
+STU0079,21.0,Male,Electronics,4.0,Satisfied,Great learning experience,5.0,5.0,2025-11-15
+STU0080,24.0,Female,Computer Science,4.0,Neutral,Need more practical sessions,4.0,2.0,2024-12-29
+STU0081,22.0,Female,electronics,3.0,Very Dissatisfied,Excellent course content,5.0,2.0,2024-03-28
+STU0082,21.0,Other,Mechanical,4.0,Neutal,Very helpful faculty,4.0,4.0,2025-04-03
+STU0083,18.0,Male,Electronics,2.0,Dissatisfied,Very helpful faculty,3.0,5.0,2025-01-12
+STU0084,25.0,Other,Civil,3.0,Dissatisfied,Average course structure,99.0,3.0,2025-12-20
+STU0085,25.0,Female,Electronics,3.0,Satisfied,Good teaching methods,2.0,3.0,2024-05-02
+STU0086,20.0,Male,Information Science,4.0,Neutral,Very well organized,5.0,5.0,2024-10-16
+STU0087,19.0,Male,Electronics,2.0,Neutral,Need more practical sessions,3.0,1.0,2025-12-26
+STU0088,20.0,Female,Computer Science,1.0,Very Dissatisfied,,2.0,4.0,2024-04-15
+STU0089,18.0,Other,Electronics,4.0,Dissatisfied,Great learning experience,3.0,2.0,2024-02-22
+STU0090,22.0,Female,Computer Science,1.0,Dissatisfied,Great learning experience,1.0,5.0,2025-10-06
+STU0091,18.0,Male,Information Science,3.0,Very Satisfied,Very helpful faculty,1.0,5.0,2025-03-02
+STU0092,21.0,Other,Mechanical,4.0,Dissatisfied,More resources needed,5.0,4.0,2024-11-08
+STU0093,18.0,Other,Computer Science,2.0,Satisfied,More resources needed,1.0,2.0,2024-09-02
+STU0094,20.0,Other,ECE,2.0,Very Satisfied,Needs improvement,4.0,5.0,2025-04-26
+STU0095,22.0,Male,Information Science,3.0,Satisfd,Great learning experience,1.0,2.0,2024-09-27
+STU0096,21.0,Female,Computer Science,2.0,Satisfied,More resources needed,2.0,1.0,2024-03-02
+STU0097,20.0,Female,Civil,3.0,Dissatisfied,Good teaching methods,4.0,3.0,2025-12-17
+STU0098,24.0,Female,Civil,4.0,Dissatisfied,Good teaching methods,5.0,-2.0,2025-03-18
+STU0099,23.0,Other,Electronics,1.0,Very Satisfied,Very helpful faculty,5.0,5.0,2024-01-22
+STU0100,22.0,Other,Computer Science,2.0,Dissatisfied,Average course structure,4.0,3.0,2024-07-04
+STU0101,24.0,Other,Mechanical,,Dissatisfied,Satisfactory overall,4.0,3.0,2024-11-24
+STU0102,19.0,Male,Electronics,4.0,Dissatisfied,More resources needed,4.0,5.0,2024-02-07
+STU0103,25.0,Male,Electronics,3.0,Neutral,Good teaching methods,4.0,5.0,2024-01-02
+STU0104,25.0,Female,Computer Science,2.0,Very Dissatisfied,Satisfactory overall,5.0,4.0,2025-10-02
+STU0105,25.0,Male,Information Science,3.0,Very Dissatisfied,Need more practical sessions,3.0,4.0,2025-12-16
+STU0106,25.0,Male,Computer Science,2.0,Satisfied,More resources needed,5.0,1.0,2025-07-19
+STU0107,24.0,Male,mechanical ,1.0,Dissatisfied,Good teaching methods,2.0,4.0,2024-10-25
+STU0108,22.0,Female,Mechanical,4.0,Satisfied,Great learning experience,5.0,2.0,2025-01-27
+STU0109,21.0,Other,Civil,2.0,Very Satisfied,More resources needed,4.0,3.0,2025-06-03
+STU0110,22.0,Male,Electronics,3.0,Very Dissatisfied,Very well organized,4.0,2.0,2025-04-02
+STU0111,25.0,Female,Electronics,4.0,Dissatisfied,Satisfactory overall,2.0,2.0,2025-08-08
+STU0112,24.0,Male,Mechanical,1.0,Neutral,Great learning experience,4.0,4.0,2025-11-10
+STU0113,20.0,,Computer Science,2.0,Very Dissatisfied,Very well organized,3.0,1.0,2025-03-26
+STU0114,19.0,Other,Mechanical,1.0,Satisfied,Needs improvement,2.0,1.0,2025-04-25
+STU0115,22.0,Female,Civil,4.0,Very Satisfied,Satisfactory overall,5.0,4.0,2024-11-20
+STU0116,25.0,Other,Computer Science,1.0,Satisfied,More resources needed,2.0,1.0,2025-03-20
+STU0117,19.0,Other,Computer Science,4.0,Satisfied,More resources needed,1.0,1.0,2024-11-28
+STU0118,18.0,Female,Electronics,3.0,Dissatisfied,Need more practical sessions,2.0,5.0,2025-02-25
+STU0119,20.0,Male,Information Science,1.0,Very Dissatisfied,Needs improvement,5.0,2.0,2025-05-24
+STU0120,20.0,Male,CIVIL,3.0,Dissatisfied,More resources needed,1.0,4.0,2024-10-21
+STU0021,21.0,Other,Electronics,4.0,Neutral,Great learning experience,5.0,4.0,2024-05-03
+STU0041,19.0,Other,Mechanical,3.0,Very Satisfied,Excellent course content,3.0,2.0,2025-10-14
+STU0061,23.0,Female,Civil,4.0,Very Dissatisfied,Great learning experience,2.0,4.0,2025-04-05
+STU0081,22.0,Female,Electronics,3.0,Very Dissatisfied,Excellent course content,5.0,2.0,2024-03-28
+STU0101,24.0,Other,Mechanical,,Dissatisfied,Satisfactory overall,4.0,3.0,2024-11-24
+STU0130,20.0,Male,Mechanical,3.0,Very Dissatisfied,More resources needed,4.0,3.0,2025-04-12
+STU0131,22.0,Male,Mechanical,4.0,Very Satisfied,Very helpful faculty,4.0,5.0,2025-01-02
+STU0132,22.0,Other,Electronics,1.0,Dissatisfied,More resources needed,1.0,5.0,2025-12-03
+STU0133,18.0,Other,Mechanical,3.0,Satisfied,Very well organized,3.0,2.0,2025-10-13
+STU0134,21.0,Other,Electronics,2.0,Very Satisfied,Excellent course content,3.0,4.0,2024-02-04
+STU0135,23.0,Other,Information Science,1.0,Neutral,Satisfactory overall,4.0,2.0,2024-07-24
+STU0136,20.0,Other,Electronics,3.0,Satisfied,More resources needed,4.0,3.0,2024-12-12
+STU0137,19.0,Female,Computer Science,2.0,Satisfied,Needs improvement,5.0,3.0,2024-04-02
+STU0138,24.0,Male,Electronics,1.0,Dissatisfied,Satisfactory overall,3.0,5.0,2025-01-25
+STU0139,23.0,Male,Information Science,4.0,Very Satisfied,Very well organized,5.0,3.0,2025-09-16
+STU0140,21.0,Other,Computer Science,4.0,Neutral,Needs improvement,1.0,2.0,2024-02-16
+STU0141,18.0,Female,Mechanical,1.0,Very Satisfied,Very helpful faculty,5.0,2.0,2025-02-01
+STU0142,25.0,Female,Civil,4.0,Very Dissatisfied,Need more practical sessions,4.0,1.0,2025-05-16
+STU0143,24.0,Female,Computer Science,3.0,Satisfied,Great learning experience,4.0,2.0,2025-01-06
+STU0144,19.0,Other,Electronics,3.0,Very Satisfied,Needs improvement,3.0,2.0,2024-05-05
+STU0145,25.0,Male,Information Science,1.0,Very Satisfied,Satisfactory overall,2.0,2.0,2025-08-01
+STU0146,21.0,Male,Civil,2.0,Very Dissatisfied,Very helpful faculty,2.0,3.0,2024-05-31
+STU0147,18.0,Female,Information Science,2.0,Very Dissatisfied,More resources needed,2.0,1.0,2025-11-07
+STU0148,18.0,Male,Computer Science,3.0,Satisfied,Very well organized,3.0,1.0,2024-06-27
+STU0149,22.0,Male,Information Science,4.0,Very Dissatisfied,Good teaching methods,1.0,4.0,2025-04-04
+STU0150,23.0,Other,Civil,1.0,Dissatisfied,Average course structure,2.0,5.0,2024-02-14
+STU0151,22.0,Female,Computer Science,1.0,Dissatisfied,Needs improvement,4.0,1.0,2025-05-17
+STU0152,25.0,Male,Computer Science,3.0,Very Dissatisfied,Need more practical sessions,1.0,2.0,2024-10-08
+STU0153,23.0,Female,Civil,3.0,Dissatisfied,Average course structure,5.0,4.0,2024-04-11
+STU0154,19.0,Other,Civil,2.0,Dissatisfied,Great learning experience,2.0,4.0,2024-12-13

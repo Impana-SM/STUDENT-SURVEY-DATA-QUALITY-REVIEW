@@ -1,0 +1,9 @@
+Student_ID,Age,Gender,Department,Year_of_Study,Satisfaction_Level,Course_Feedback,Teaching_Rating,Campus_Facilities_Rating,Response_Date,Data_Issue_Flag
+STU0004,20.0,Other,Mechanical,3.0,Neutral,Need more practical sessions,0.0,3.0,2024-04-14,Invalid Teaching_Rating
+STU0017,22.0,Other,Civil,2.0,Satisfied,Satisfactory overall,6.0,5.0,2025-06-27,Invalid Teaching_Rating
+STU0030,18.0,Female,Electronics,4.0,Neutral,Needs improvement,5.0,0.0,2024-06-07,Invalid Campus_Facilities_Rating
+STU0043,20.0,Other,Computer Science,3.0,Very Dissatisfied,Average course structure,2.0,7.0,2024-05-10,Invalid Campus_Facilities_Rating
+STU0057,21.0,Other,Electronics,2.0,Satisfied,Need more practical sessions,-1.0,1.0,2024-09-07,Invalid Teaching_Rating
+STU0071,19.0,Female,Computer Science,1.0,Neutral,Very helpful faculty,1.0,10.0,2024-02-01,Invalid Campus_Facilities_Rating
+STU0084,25.0,Other,Civil,3.0,Dissatisfied,Average course structure,99.0,3.0,2025-12-20,Invalid Teaching_Rating
+STU0098,24.0,Female,Civil,4.0,Dissatisfied,Good teaching methods,5.0,-2.0,2025-03-18,Invalid Campus_Facilities_Rating

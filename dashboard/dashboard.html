@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Survey Data Quality Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1f4e79;
+      --accent: #2e75b6;
+      --green: #375623;
+      --red: #c00000;
+      --orange: #c55a11;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      padding: 20px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.5rem; font-weight: 700; }
+    header p { font-size: 0.9rem; opacity: 0.9; }
+    .badge {
+      background: rgba(255,255,255,0.18);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .container { max-width: 1360px; margin: 0 auto; padding: 24px; }
+    .filters {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: end;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 4px; min-width: 180px; }
+    .filter-group label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+    .filter-group select, .filter-group input {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+    button.reset-btn {
+      padding: 8px 16px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    button.reset-btn:hover { background: var(--accent); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      border-left: 4px solid var(--primary);
+    }
+    .kpi-card.green { border-left-color: var(--green); }
+    .kpi-card.red { border-left-color: var(--red); }
+    .kpi-card.orange { border-left-color: var(--orange); }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 1.8rem; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .card h2 { font-size: 1.05rem; color: var(--primary); margin-bottom: 12px; }
+    .chart-box { position: relative; height: 290px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .table-wrap { overflow-x: auto; max-height: 380px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: #f1f5f9; position: sticky; top: 0; z-index: 1; font-weight: 600; color: var(--primary); }
+    tr:hover { background: #f8fafc; }
+    .flag-pill {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Student Survey Data Quality Review Dashboard</h1>
+      <p>Interactive overview of raw vs. cleaned survey data (150 synthetic practice records)</p>
+    </div>
+    <span class="badge">SYNTHETIC PRACTICE DATA</span>
+  </header>
+
+  <div class="container">
+    <div class="filters">
+      <div class="filter-group">
+        <label for="deptFilter">Department</label>
+        <select id="deptFilter"><option value="ALL">All Departments</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="satFilter">Satisfaction Level</label>
+        <select id="satFilter"><option value="ALL">All Levels</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="yearFilter">Year of Study</label>
+        <select id="yearFilter"><option value="ALL">All Years</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="searchInput">Search Student ID / Feedback</label>
+        <input id="searchInput" type="text" placeholder="e.g. STU0012 or practical" />
+      </div>
+      <button class="reset-btn" id="resetBtn">Reset Filters</button>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Original Raw Records</div>
+        <div class="kpi-value" id="kpiRaw">0</div>
+        <div class="kpi-sub">Synthetic survey responses</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">Cleaned Records (Filtered)</div>
+        <div class="kpi-value" id="kpiCleaned">0</div>
+        <div class="kpi-sub" id="kpiUsableSub">92.0% usable</div>
+      </div>
+      <div class="kpi-card orange">
+        <div class="kpi-label">Flagged Records</div>
+        <div class="kpi-value" id="kpiFlagged">0</div>
+        <div class="kpi-sub">Invalid ratings / unparseable dates</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">Duplicates Removed</div>
+        <div class="kpi-value" id="kpiDups">0</div>
+        <div class="kpi-sub">Exact row copies</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Teaching Rating</div>
+        <div class="kpi-value" id="kpiTeachAvg">0.00</div>
+        <div class="kpi-sub">Scale 1–5 (filtered cleaned)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Campus Rating</div>
+        <div class="kpi-value" id="kpiCampusAvg">0.00</div>
+        <div class="kpi-sub">Scale 1–5 (filtered cleaned)</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="card">
+        <h2>Data Quality: Before vs After Cleaning</h2>
+        <div class="chart-box"><canvas id="qualityChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Missing Values by Column (Raw Data)</h2>
+        <div class="chart-box"><canvas id="missingChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Department Distribution (Cleaned, Filtered)</h2>
+        <div class="chart-box"><canvas id="deptChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Satisfaction Level Distribution (Cleaned, Filtered)</h2>
+        <div class="chart-box"><canvas id="satChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="cleaned">Cleaned Records</button>
+        <button class="tab-btn" data-tab="flagged">Flagged / Rejected Records</button>
+        <button class="tab-btn" data-tab="dq">Data Quality Report</button>
+      </div>
+      <div class="table-wrap">
+        <table id="dataTable"></table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {"kpis": {"raw_count": 150, "cleaned_count": 138, "flagged_count": 8, "duplicates_removed": 4, "missing_raw": 15, "missing_cleaned": 2, "invalid_ratings_raw": 8, "usable_pct": 92.0}, "missing_cols": [{"column": "Age", "count": 1}, {"column": "Gender", "count": 2}, {"column": "Department", "count": 1}, {"column": "Year_of_Study", "count": 2}, {"column": "Satisfaction_Level", "count": 2}, {"column": "Course_Feedback", "count": 2}, {"column": "Teaching_Rating", "count": 2}, {"column": "Campus_Facilities_Rating", "count": 2}, {"column": "Response_Date", "count": 1}], "cleaned": [{"Student_ID": "STU0001", "Age": 19.0, "Gender": "Male", "Department": "Electronics", "Year_of_Study": 2.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Need more practical sessions", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2024-03-30"}, {"Student_ID": "STU0002", "Age": 24.0, "Gender": "Male", "Department": "Computer Science", "Year_of_Study": 1.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Very helpful faculty", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2024-01-28"}, {"Student_ID": "STU0003", "Age": 21.0, "Gender": "Other", "Department": "Computer Science", "Year_of_Study": 4.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Great learning experience", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2024-01-07"}, {"Student_ID": "STU0005", "Age": 19.0, "Gender": "Female", "Department": "Computer Science", "Year_of_Study": 3.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Very well organized", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2025-04-15"}, {"Student_ID": "STU0006", "Age": 19.0, "Gender": "Female", "Department": "Computer Science", "Year_of_Study": 3.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Satisfactory overall", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2025-12-22"}, {"Student_ID": "STU0007", "Age": 19.0, "Gender": "Male", "Department": "Information Science", "Year_of_Study": 3.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Very helpful faculty", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2024-10-11"}, {"Student_ID": "STU0008", "Age": 25.0, "Gender": "Other", "Department": "Electronics", "Year_of_Study": 2.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Satisfactory overall", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2025-12-19"}, {"Student_ID": "STU0009", "Age": 19.0, "Gender": "Other", "Department": "Information Science", "Year_of_Study": 2.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Great learning experience", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2025-10-17"}, {"Student_ID": "STU0010", "Age": 21.0, "Gender": "Other", "Department": "Electronics", "Year_of_Study": 1.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Excellent course content", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2024-11-28"}, {"Student_ID": "STU0011", "Age": 21.0, "Gender": "Male", "Department": "Civil", "Year_of_Study": 3.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Great learning experience", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2024-05-26"}, {"Student_ID": "STU0012", "Age": 22.0, "Gender": "Male", "Department": "Information Science", "Year_of_Study": 3.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Needs improvement", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2025-01-05"}, {"Student_ID": "STU0013", "Age": 21.0, "Gender": "Male", "Department": "Civil", "Year_of_Study": 4.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Excellent course content", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2025-10-04"}, {"Student_ID": "STU0014", "Age": 20.0, "Gender": "Other", "Department": "Mechanical", "Year_of_Study": 1.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Needs improvement", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2025-06-25"}, {"Student_ID": "STU0015", "Age": 22.0, "Gender": "Other", "Department": "Computer Science", "Year_of_Study": 1.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "More resources needed", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2024-10-27"}, {"Student_ID": "STU0016", "Age": 24.0, "Gender": "Male", "Department": "Computer Science", "Year_of_Study": 1.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Average course structure", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2024-04-18"}, {"Student_ID": "STU0018", "Age": 18.0, "Gender": "Other", "Department": "Electronics", "Year_of_Study": 4.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Good teaching methods", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2024-09-02"}, {"Student_ID": "STU0019", "Age": 18.0, "Gender": "Male", "Department": "Civil", "Year_of_Study": 1.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Great learning experience", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2024-05-08"}, {"Student_ID": "STU0020", "Age": 20.0, "Gender": "Other", "Department": "Mechanical", "Year_of_Study": 2.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Average course structure", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2024-08-04"}, {"Student_ID": "STU0021", "Age": 21.0, "Gender": "Other", "Department": "Electronics", "Year_of_Study": 4.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Great learning experience", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2024-05-03"}, {"Student_ID": "STU0022", "Age": 21.0, "Gender": "Male", "Department": "Computer Science", "Year_of_Study": 3.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Very well organized", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2025-08-25"}, {"Student_ID": "STU0023", "Age": 21.0, "Gender": "Male", "Department": "Computer Science", "Year_of_Study": 1.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Good teaching methods", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2024-03-13"}, {"Student_ID": "STU0024", "Age": 21.0, "Gender": "Female", "Department": "Mechanical", "Year_of_Study": 2.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Need more practical sessions", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2024-11-15"}, {"Student_ID": "STU0025", "Age": 21.0, "Gender": "Female", "Department": "Mechanical", "Year_of_Study": 2.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Good teaching methods", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2025-03-09"}, {"Student_ID": "STU0026", "Age": 24.0, "Gender": "Female", "Department": "Computer Science", "Year_of_Study": 1.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Needs improvement", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2024-09-11"}, {"Student_ID": "STU0027", "Age": 21.0, "Gender": "Male", "Department": "Civil", "Year_of_Study": 4.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Needs improvement", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2025-04-18"}, {"Student_ID": "STU0028", "Age": 21.0, "Gender": "Male", "Department": "Mechanical", "Year_of_Study": 1.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Average course structure", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2024-08-30"}, {"Student_ID": "STU0029", "Age": 20.0, "Gender": "Female", "Department": "Computer Science", "Year_of_Study": 4.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Needs improvement", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2025-01-23"}, {"Student_ID": "STU0031", "Age": 21.0, "Gender": "Female", "Department": "Information Science", "Year_of_Study": 1.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Average course structure", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2024-02-28"}, {"Student_ID": "STU0032", "Age": 18.0, "Gender": "Other", "Department": "Mechanical", "Year_of_Study": 2.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Average course structure", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2024-03-11"}, {"Student_ID": "STU0033", "Age": 19.0, "Gender": "Other", "Department": "Information Science", "Year_of_Study": 4.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Very well organized", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2025-08-31"}, {"Student_ID": "STU0034", "Age": 18.0, "Gender": "Other", "Department": "Computer Science", "Year_of_Study": 4.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Very well organized", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2024-09-24"}, {"Student_ID": "STU0035", "Age": 21.0, "Gender": "Other", "Department": "Electronics", "Year_of_Study": 2.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Needs improvement", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2025-04-13"}, {"Student_ID": "STU0036", "Age": 23.0, "Gender": "Male", "Department": "Electronics", "Year_of_Study": 4.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Very well organized", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2025-07-04"}, {"Student_ID": "STU0037", "Age": 21.0, "Gender": "Other", "Department": "Electronics", "Year_of_Study": 2.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Good teaching methods", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2024-10-18"}, {"Student_ID": "STU0038", "Age": 20.0, "Gender": "Female", "Department": "Civil", "Year_of_Study": 3.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Average course structure", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2024-07-20"}, {"Student_ID": "STU0039", "Age": 19.0, "Gender": "Male", "Department": "Electronics", "Year_of_Study": 1.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Average course structure", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2024-10-15"}, {"Student_ID": "STU0040", "Age": 21.0, "Gender": "Other", "Department": "Electronics", "Year_of_Study": 2.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Average course structure", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2024-02-22"}, {"Student_ID": "STU0041", "Age": 19.0, "Gender": "Other", "Department": "Mechanical", "Year_of_Study": 3.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Excellent course content", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2025-10-14"}, {"Student_ID": "STU0042", "Age": 22.0, "Gender": "Male", "Department": "Information Science", "Year_of_Study": 4.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Excellent course content", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2025-12-08"}, {"Student_ID": "STU0044", "Age": 18.0, "Gender": "Female", "Department": "Electronics", "Year_of_Study": 1.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Very helpful faculty", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2024-12-28"}, {"Student_ID": "STU0045", "Age": 24.0, "Gender": "Other", "Department": "Information Science", "Year_of_Study": 2.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Need more practical sessions", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2024-07-02"}, {"Student_ID": "STU0046", "Age": 23.0, "Gender": "Female", "Department": "Information Science", "Year_of_Study": 3.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Not Provided", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2025-04-26"}, {"Student_ID": "STU0047", "Age": 21.0, "Gender": "Male", "Department": "Mechanical", "Year_of_Study": 3.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Very helpful faculty", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2025-11-06"}, {"Student_ID": "STU0048", "Age": 21.0, "Gender": "Female", "Department": "Electronics", "Year_of_Study": 3.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "More resources needed", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2025-02-13"}, {"Student_ID": "STU0049", "Age": 23.0, "Gender": "Male", "Department": "Computer Science", "Year_of_Study": 3.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Very well organized", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2024-04-21"}, {"Student_ID": "STU0050", "Age": 24.0, "Gender": "Female", "Department": "Electronics", "Year_of_Study": 4.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Average course structure", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2025-08-13"}, {"Student_ID": "STU0051", "Age": 21.0, "Gender": "Female", "Department": "Computer Science", "Year_of_Study": 4.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Average course structure", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2025-01-07"}, {"Student_ID": "STU0052", "Age": 24.0, "Gender": "Male", "Department": "Electronics", "Year_of_Study": 3.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "More resources needed", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2024-08-20"}, {"Student_ID": "STU0053", "Age": 24.0, "Gender": "Female", "Department": "Mechanical", "Year_of_Study": 3.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Need more practical sessions", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2025-11-11"}, {"Student_ID": "STU0054", "Age": 24.0, "Gender": "Other", "Department": "Information Science", "Year_of_Study": 3.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Average course structure", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2024-10-20"}, {"Student_ID": "STU0055", "Age": 21.0, "Gender": "Female", "Department": "Information Science", "Year_of_Study": 3.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Great learning experience", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2025-06-07"}, {"Student_ID": "STU0056", "Age": 25.0, "Gender": "Other", "Department": "Information Science", "Year_of_Study": 1.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Average course structure", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2024-04-05"}, {"Student_ID": "STU0058", "Age": 25.0, "Gender": "Other", "Department": "Computer Science", "Year_of_Study": 4.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Very well organized", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2025-05-21"}, {"Student_ID": "STU0059", "Age": 24.0, "Gender": "Male", "Department": "Information Science", "Year_of_Study": 1.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Needs improvement", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "Missing"}, {"Student_ID": "STU0060", "Age": 25.0, "Gender": "Male", "Department": "Civil", "Year_of_Study": 2.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Great learning experience", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2025-11-14"}, {"Student_ID": "STU0061", "Age": 23.0, "Gender": "Female", "Department": "Civil", "Year_of_Study": 4.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Great learning experience", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2025-04-05"}, {"Student_ID": "STU0062", "Age": 22.0, "Gender": "Male", "Department": "Electronics", "Year_of_Study": 4.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "More resources needed", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2025-12-31"}, {"Student_ID": "STU0063", "Age": 22.0, "Gender": "Male", "Department": "Electronics", "Year_of_Study": 3.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Average course structure", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2024-06-03"}, {"Student_ID": "STU0064", "Age": 21.0, "Gender": "Female", "Department": "Information Science", "Year_of_Study": 2.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Needs improvement", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2025-07-09"}, {"Student_ID": "STU0065", "Age": 25.0, "Gender": "Female", "Department": "Computer Science", "Year_of_Study": 2.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Needs improvement", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2025-08-12"}, {"Student_ID": "STU0066", "Age": 24.0, "Gender": "Female", "Department": "Computer Science", "Year_of_Study": 3.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Needs improvement", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "Missing"}, {"Student_ID": "STU0067", "Age": 21.0, "Gender": "Female", "Department": "Information Science", "Year_of_Study": 3.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Great learning experience", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2024-12-10"}, {"Student_ID": "STU0068", "Age": 24.0, "Gender": "Other", "Department": "Information Science", "Year_of_Study": 4.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Very well organized", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2025-02-07"}, {"Student_ID": "STU0069", "Age": 18.0, "Gender": "Male", "Department": "Mechanical", "Year_of_Study": 2.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Need more practical sessions", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2025-01-23"}, {"Student_ID": "STU0070", "Age": 23.0, "Gender": "Male", "Department": "Mechanical", "Year_of_Study": 3.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Needs improvement", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2024-09-15"}, {"Student_ID": "STU0072", "Age": 21.0, "Gender": "Male", "Department": "Computer Science", "Year_of_Study": 2.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Need more practical sessions", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2025-07-31"}, {"Student_ID": "STU0073", "Age": 21.0, "Gender": "Female", "Department": "Electronics", "Year_of_Study": 3.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Very well organized", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2024-06-16"}, {"Student_ID": "STU0074", "Age": 22.0, "Gender": "Male", "Department": "Civil", "Year_of_Study": 1.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Very well organized", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2024-07-22"}, {"Student_ID": "STU0075", "Age": 19.0, "Gender": "Other", "Department": "Information Science", "Year_of_Study": 1.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Very well organized", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2024-02-12"}, {"Student_ID": "STU0076", "Age": 23.0, "Gender": "Other", "Department": "Mechanical", "Year_of_Study": 3.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Average course structure", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2025-03-06"}, {"Student_ID": "STU0077", "Age": 25.0, "Gender": "Male", "Department": "Mechanical", "Year_of_Study": 3.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Need more practical sessions", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2025-06-18"}, {"Student_ID": "STU0078", "Age": 22.0, "Gender": "Other", "Department": "Civil", "Year_of_Study": 4.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Needs improvement", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2024-11-26"}, {"Student_ID": "STU0079", "Age": 21.0, "Gender": "Male", "Department": "Electronics", "Year_of_Study": 4.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Great learning experience", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2025-11-15"}, {"Student_ID": "STU0080", "Age": 24.0, "Gender": "Female", "Department": "Computer Science", "Year_of_Study": 4.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Need more practical sessions", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2024-12-29"}, {"Student_ID": "STU0081", "Age": 22.0, "Gender": "Female", "Department": "Electronics", "Year_of_Study": 3.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Excellent course content", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2024-03-28"}, {"Student_ID": "STU0082", "Age": 21.0, "Gender": "Other", "Department": "Mechanical", "Year_of_Study": 4.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Very helpful faculty", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2025-04-03"}, {"Student_ID": "STU0083", "Age": 18.0, "Gender": "Male", "Department": "Electronics", "Year_of_Study": 2.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Very helpful faculty", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2025-01-12"}, {"Student_ID": "STU0085", "Age": 25.0, "Gender": "Female", "Department": "Electronics", "Year_of_Study": 3.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Good teaching methods", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2024-05-02"}, {"Student_ID": "STU0086", "Age": 20.0, "Gender": "Male", "Department": "Information Science", "Year_of_Study": 4.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Very well organized", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2024-10-16"}, {"Student_ID": "STU0087", "Age": 19.0, "Gender": "Male", "Department": "Electronics", "Year_of_Study": 2.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Need more practical sessions", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2025-12-26"}, {"Student_ID": "STU0088", "Age": 20.0, "Gender": "Female", "Department": "Computer Science", "Year_of_Study": 1.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Not Provided", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2024-04-15"}, {"Student_ID": "STU0089", "Age": 18.0, "Gender": "Other", "Department": "Electronics", "Year_of_Study": 4.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Great learning experience", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2024-02-22"}, {"Student_ID": "STU0090", "Age": 22.0, "Gender": "Female", "Department": "Computer Science", "Year_of_Study": 1.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Great learning experience", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2025-10-06"}, {"Student_ID": "STU0091", "Age": 18.0, "Gender": "Male", "Department": "Information Science", "Year_of_Study": 3.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Very helpful faculty", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2025-03-02"}, {"Student_ID": "STU0092", "Age": 21.0, "Gender": "Other", "Department": "Mechanical", "Year_of_Study": 4.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "More resources needed", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2024-11-08"}, {"Student_ID": "STU0093", "Age": 18.0, "Gender": "Other", "Department": "Computer Science", "Year_of_Study": 2.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "More resources needed", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2024-09-02"}, {"Student_ID": "STU0094", "Age": 20.0, "Gender": "Other", "Department": "Electronics", "Year_of_Study": 2.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Needs improvement", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2025-04-26"}, {"Student_ID": "STU0095", "Age": 22.0, "Gender": "Male", "Department": "Information Science", "Year_of_Study": 3.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Great learning experience", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2024-09-27"}, {"Student_ID": "STU0096", "Age": 21.0, "Gender": "Female", "Department": "Computer Science", "Year_of_Study": 2.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "More resources needed", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2024-03-02"}, {"Student_ID": "STU0097", "Age": 20.0, "Gender": "Female", "Department": "Civil", "Year_of_Study": 3.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Good teaching methods", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2025-12-17"}, {"Student_ID": "STU0099", "Age": 23.0, "Gender": "Other", "Department": "Electronics", "Year_of_Study": 1.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Very helpful faculty", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2024-01-22"}, {"Student_ID": "STU0100", "Age": 22.0, "Gender": "Other", "Department": "Computer Science", "Year_of_Study": 2.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Average course structure", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2024-07-04"}, {"Student_ID": "STU0101", "Age": 24.0, "Gender": "Other", "Department": "Mechanical", "Year_of_Study": 3.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Satisfactory overall", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2024-11-24"}, {"Student_ID": "STU0102", "Age": 19.0, "Gender": "Male", "Department": "Electronics", "Year_of_Study": 4.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "More resources needed", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2024-02-07"}, {"Student_ID": "STU0103", "Age": 25.0, "Gender": "Male", "Department": "Electronics", "Year_of_Study": 3.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Good teaching methods", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2024-01-02"}, {"Student_ID": "STU0104", "Age": 25.0, "Gender": "Female", "Department": "Computer Science", "Year_of_Study": 2.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Satisfactory overall", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2025-10-02"}, {"Student_ID": "STU0105", "Age": 25.0, "Gender": "Male", "Department": "Information Science", "Year_of_Study": 3.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Need more practical sessions", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2025-12-16"}, {"Student_ID": "STU0106", "Age": 25.0, "Gender": "Male", "Department": "Computer Science", "Year_of_Study": 2.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "More resources needed", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2025-07-19"}, {"Student_ID": "STU0107", "Age": 24.0, "Gender": "Male", "Department": "Mechanical", "Year_of_Study": 1.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Good teaching methods", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2024-10-25"}, {"Student_ID": "STU0108", "Age": 22.0, "Gender": "Female", "Department": "Mechanical", "Year_of_Study": 4.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Great learning experience", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2025-01-27"}, {"Student_ID": "STU0109", "Age": 21.0, "Gender": "Other", "Department": "Civil", "Year_of_Study": 2.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "More resources needed", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2025-06-03"}, {"Student_ID": "STU0110", "Age": 22.0, "Gender": "Male", "Department": "Electronics", "Year_of_Study": 3.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Very well organized", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2025-04-02"}, {"Student_ID": "STU0111", "Age": 25.0, "Gender": "Female", "Department": "Electronics", "Year_of_Study": 4.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Satisfactory overall", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2025-08-08"}, {"Student_ID": "STU0112", "Age": 24.0, "Gender": "Male", "Department": "Mechanical", "Year_of_Study": 1.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Great learning experience", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2025-11-10"}, {"Student_ID": "STU0113", "Age": 20.0, "Gender": "Male", "Department": "Computer Science", "Year_of_Study": 2.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Very well organized", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2025-03-26"}, {"Student_ID": "STU0114", "Age": 19.0, "Gender": "Other", "Department": "Mechanical", "Year_of_Study": 1.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Needs improvement", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2025-04-25"}, {"Student_ID": "STU0115", "Age": 22.0, "Gender": "Female", "Department": "Civil", "Year_of_Study": 4.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Satisfactory overall", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2024-11-20"}, {"Student_ID": "STU0116", "Age": 25.0, "Gender": "Other", "Department": "Computer Science", "Year_of_Study": 1.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "More resources needed", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2025-03-20"}, {"Student_ID": "STU0117", "Age": 19.0, "Gender": "Other", "Department": "Computer Science", "Year_of_Study": 4.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "More resources needed", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2024-11-28"}, {"Student_ID": "STU0118", "Age": 18.0, "Gender": "Female", "Department": "Electronics", "Year_of_Study": 3.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Need more practical sessions", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2025-02-25"}, {"Student_ID": "STU0119", "Age": 20.0, "Gender": "Male", "Department": "Information Science", "Year_of_Study": 1.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Needs improvement", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2025-05-24"}, {"Student_ID": "STU0120", "Age": 20.0, "Gender": "Male", "Department": "Civil", "Year_of_Study": 3.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "More resources needed", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2024-10-21"}, {"Student_ID": "STU0081", "Age": 22.0, "Gender": "Female", "Department": "Electronics", "Year_of_Study": 3.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Excellent course content", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2024-03-28"}, {"Student_ID": "STU0130", "Age": 20.0, "Gender": "Male", "Department": "Mechanical", "Year_of_Study": 3.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "More resources needed", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2025-04-12"}, {"Student_ID": "STU0131", "Age": 22.0, "Gender": "Male", "Department": "Mechanical", "Year_of_Study": 4.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Very helpful faculty", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2025-01-02"}, {"Student_ID": "STU0132", "Age": 22.0, "Gender": "Other", "Department": "Electronics", "Year_of_Study": 1.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "More resources needed", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2025-12-03"}, {"Student_ID": "STU0133", "Age": 18.0, "Gender": "Other", "Department": "Mechanical", "Year_of_Study": 3.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Very well organized", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2025-10-13"}, {"Student_ID": "STU0134", "Age": 21.0, "Gender": "Other", "Department": "Electronics", "Year_of_Study": 2.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Excellent course content", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2024-02-04"}, {"Student_ID": "STU0135", "Age": 23.0, "Gender": "Other", "Department": "Information Science", "Year_of_Study": 1.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Satisfactory overall", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2024-07-24"}, {"Student_ID": "STU0136", "Age": 20.0, "Gender": "Other", "Department": "Electronics", "Year_of_Study": 3.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "More resources needed", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2024-12-12"}, {"Student_ID": "STU0137", "Age": 19.0, "Gender": "Female", "Department": "Computer Science", "Year_of_Study": 2.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Needs improvement", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2024-04-02"}, {"Student_ID": "STU0138", "Age": 24.0, "Gender": "Male", "Department": "Electronics", "Year_of_Study": 1.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Satisfactory overall", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2025-01-25"}, {"Student_ID": "STU0139", "Age": 23.0, "Gender": "Male", "Department": "Information Science", "Year_of_Study": 4.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Very well organized", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2025-09-16"}, {"Student_ID": "STU0140", "Age": 21.0, "Gender": "Other", "Department": "Computer Science", "Year_of_Study": 4.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Needs improvement", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2024-02-16"}, {"Student_ID": "STU0141", "Age": 18.0, "Gender": "Female", "Department": "Mechanical", "Year_of_Study": 1.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Very helpful faculty", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2025-02-01"}, {"Student_ID": "STU0142", "Age": 25.0, "Gender": "Female", "Department": "Civil", "Year_of_Study": 4.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Need more practical sessions", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2025-05-16"}, {"Student_ID": "STU0143", "Age": 24.0, "Gender": "Female", "Department": "Computer Science", "Year_of_Study": 3.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Great learning experience", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2025-01-06"}, {"Student_ID": "STU0144", "Age": 19.0, "Gender": "Other", "Department": "Electronics", "Year_of_Study": 3.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Needs improvement", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2024-05-05"}, {"Student_ID": "STU0145", "Age": 25.0, "Gender": "Male", "Department": "Information Science", "Year_of_Study": 1.0, "Satisfaction_Level": "Very Satisfied", "Course_Feedback": "Satisfactory overall", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2025-08-01"}, {"Student_ID": "STU0146", "Age": 21.0, "Gender": "Male", "Department": "Civil", "Year_of_Study": 2.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Very helpful faculty", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2024-05-31"}, {"Student_ID": "STU0147", "Age": 18.0, "Gender": "Female", "Department": "Information Science", "Year_of_Study": 2.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "More resources needed", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2025-11-07"}, {"Student_ID": "STU0148", "Age": 18.0, "Gender": "Male", "Department": "Computer Science", "Year_of_Study": 3.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Very well organized", "Teaching_Rating": 3.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2024-06-27"}, {"Student_ID": "STU0149", "Age": 22.0, "Gender": "Male", "Department": "Information Science", "Year_of_Study": 4.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Good teaching methods", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2025-04-04"}, {"Student_ID": "STU0150", "Age": 23.0, "Gender": "Other", "Department": "Civil", "Year_of_Study": 1.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Average course structure", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2024-02-14"}, {"Student_ID": "STU0151", "Age": 22.0, "Gender": "Female", "Department": "Computer Science", "Year_of_Study": 1.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Needs improvement", "Teaching_Rating": 4.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2025-05-17"}, {"Student_ID": "STU0152", "Age": 25.0, "Gender": "Male", "Department": "Computer Science", "Year_of_Study": 3.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Need more practical sessions", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 2.0, "Response_Date": "2024-10-08"}, {"Student_ID": "STU0153", "Age": 23.0, "Gender": "Female", "Department": "Civil", "Year_of_Study": 3.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Average course structure", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2024-04-11"}, {"Student_ID": "STU0154", "Age": 19.0, "Gender": "Other", "Department": "Civil", "Year_of_Study": 2.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Great learning experience", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 4.0, "Response_Date": "2024-12-13"}], "flagged": [{"Student_ID": "STU0004", "Age": 20.0, "Gender": "Other", "Department": "Mechanical", "Year_of_Study": 3.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Need more practical sessions", "Teaching_Rating": 0.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2024-04-14", "Data_Issue_Flag": "Invalid Teaching_Rating"}, {"Student_ID": "STU0017", "Age": 22.0, "Gender": "Other", "Department": "Civil", "Year_of_Study": 2.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Satisfactory overall", "Teaching_Rating": 6.0, "Campus_Facilities_Rating": 5.0, "Response_Date": "2025-06-27", "Data_Issue_Flag": "Invalid Teaching_Rating"}, {"Student_ID": "STU0030", "Age": 18.0, "Gender": "Female", "Department": "Electronics", "Year_of_Study": 4.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Needs improvement", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": 0.0, "Response_Date": "2024-06-07", "Data_Issue_Flag": "Invalid Campus_Facilities_Rating"}, {"Student_ID": "STU0043", "Age": 20.0, "Gender": "Other", "Department": "Computer Science", "Year_of_Study": 3.0, "Satisfaction_Level": "Very Dissatisfied", "Course_Feedback": "Average course structure", "Teaching_Rating": 2.0, "Campus_Facilities_Rating": 7.0, "Response_Date": "2024-05-10", "Data_Issue_Flag": "Invalid Campus_Facilities_Rating"}, {"Student_ID": "STU0057", "Age": 21.0, "Gender": "Other", "Department": "Electronics", "Year_of_Study": 2.0, "Satisfaction_Level": "Satisfied", "Course_Feedback": "Need more practical sessions", "Teaching_Rating": -1.0, "Campus_Facilities_Rating": 1.0, "Response_Date": "2024-09-07", "Data_Issue_Flag": "Invalid Teaching_Rating"}, {"Student_ID": "STU0071", "Age": 19.0, "Gender": "Female", "Department": "Computer Science", "Year_of_Study": 1.0, "Satisfaction_Level": "Neutral", "Course_Feedback": "Very helpful faculty", "Teaching_Rating": 1.0, "Campus_Facilities_Rating": 10.0, "Response_Date": "2024-02-01", "Data_Issue_Flag": "Invalid Campus_Facilities_Rating"}, {"Student_ID": "STU0084", "Age": 25.0, "Gender": "Other", "Department": "Civil", "Year_of_Study": 3.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Average course structure", "Teaching_Rating": 99.0, "Campus_Facilities_Rating": 3.0, "Response_Date": "2025-12-20", "Data_Issue_Flag": "Invalid Teaching_Rating"}, {"Student_ID": "STU0098", "Age": 24.0, "Gender": "Female", "Department": "Civil", "Year_of_Study": 4.0, "Satisfaction_Level": "Dissatisfied", "Course_Feedback": "Good teaching methods", "Teaching_Rating": 5.0, "Campus_Facilities_Rating": -2.0, "Response_Date": "2025-03-18", "Data_Issue_Flag": "Invalid Campus_Facilities_Rating"}], "dq_report": [{"Metric": "Original Record Count", "Value": 150, "Notes": "Synthetic dataset, 150 rows"}, {"Metric": "Duplicate Records Found", "Value": 4, "Notes": "Exact row duplicates"}, {"Metric": "Duplicate Records Removed", "Value": 4, "Notes": "Kept first occurrence"}, {"Metric": "Missing Cells (Original)", "Value": 15, "Notes": "Blank cells across all columns"}, {"Metric": "Missing Age Filled", "Value": 1, "Notes": "Filled with column median"}, {"Metric": "Missing Rating Cells Filled", "Value": 4, "Notes": "Filled with column median"}, {"Metric": "Missing Category Cells Filled", "Value": 6, "Notes": "Filled with column mode"}, {"Metric": "Missing Text Cells Filled", "Value": 2, "Notes": "Filled with 'Not Provided'"}, {"Metric": "Dept Labels Standardised", "Value": 10, "Notes": "Using documented mapping dict"}, {"Metric": "Sat Labels Standardised", "Value": 144, "Notes": "Using documented mapping dict"}, {"Metric": "Date Formats Corrected", "Value": 4, "Notes": "Converted to YYYY-MM-DD"}, {"Metric": "Dates Unparseable (Flagged)", "Value": 1, "Notes": "Could not determine correct date"}, {"Metric": "Records with Invalid Ratings (Flagged)", "Value": 8, "Notes": "Values outside 1-5 range"}, {"Metric": "Records with Invalid Age (Flagged)", "Value": 0, "Notes": "Values outside 15-35 range"}, {"Metric": "Final Cleaned Record Count", "Value": 138, "Notes": "Records ready for analysis"}, {"Metric": "Total Flagged/Rejected Records", "Value": 8, "Notes": "Saved to rejected_or_flagged_records.csv"}]};
+
+    const deptFilter = document.getElementById("deptFilter");
+    const satFilter = document.getElementById("satFilter");
+    const yearFilter = document.getElementById("yearFilter");
+    const searchInput = document.getElementById("searchInput");
+    const resetBtn = document.getElementById("resetBtn");
+    const dataTable = document.getElementById("dataTable");
+    let activeTab = "cleaned";
+
+    // Populate filter dropdowns
+    const depts = [...new Set(DATA.cleaned.map(r => r.Department))].sort();
+    depts.forEach(d => {
+      const opt = document.createElement("option");
+      opt.value = d; opt.textContent = d;
+      deptFilter.appendChild(opt);
+    });
+
+    const satOrder = ["Very Satisfied", "Satisfied", "Neutral", "Dissatisfied", "Very Dissatisfied"];
+    satOrder.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s; opt.textContent = s;
+      satFilter.appendChild(opt);
+    });
+
+    const years = [...new Set(DATA.cleaned.map(r => String(r.Year_of_Study)))].sort();
+    years.forEach(y => {
+      const opt = document.createElement("option");
+      opt.value = y; opt.textContent = "Year " + parseInt(y, 10);
+      yearFilter.appendChild(opt);
+    });
+
+    // Static charts
+    new Chart(document.getElementById("qualityChart"), {
+      type: "bar",
+      data: {
+        labels: ["Missing Cells", "Duplicate Rows", "Invalid Ratings"],
+        datasets: [
+          {
+            label: "Before Cleaning",
+            data: [DATA.kpis.missing_raw, DATA.kpis.duplicates_removed, DATA.kpis.invalid_ratings_raw],
+            backgroundColor: "#c00000"
+          },
+          {
+            label: "After Cleaning",
+            data: [DATA.kpis.missing_cleaned, 0, 0],
+            backgroundColor: "#375623"
+          }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    new Chart(document.getElementById("missingChart"), {
+      type: "bar",
+      data: {
+        labels: DATA.missing_cols.map(m => m.column),
+        datasets: [{
+          label: "Missing Count",
+          data: DATA.missing_cols.map(m => m.count),
+          backgroundColor: "#c55a11"
+        }]
+      },
+      options: { indexAxis: "y", responsive: true, maintainAspectRatio: false }
+    });
+
+    const deptChart = new Chart(document.getElementById("deptChart"), {
+      type: "bar",
+      data: { labels: [], datasets: [{ label: "Students", data: [], backgroundColor: "#1f4e79" }] },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    const satChart = new Chart(document.getElementById("satChart"), {
+      type: "doughnut",
+      data: {
+        labels: satOrder,
+        datasets: [{
+          data: [],
+          backgroundColor: ["#375623", "#70ad47", "#ffc000", "#ff7675", "#c00000"]
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    function getFilteredCleaned() {
+      const d = deptFilter.value;
+      const s = satFilter.value;
+      const y = yearFilter.value;
+      const q = searchInput.value.trim().toLowerCase();
+      return DATA.cleaned.filter(r => {
+        if (d !== "ALL" && r.Department !== d) return false;
+        if (s !== "ALL" && r.Satisfaction_Level !== s) return false;
+        if (y !== "ALL" && String(r.Year_of_Study) !== y) return false;
+        if (q) {
+          const hay = (r.Student_ID + " " + r.Course_Feedback + " " + r.Department).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTable(rows) {
+      if (!rows.length) {
+        dataTable.innerHTML = "<tbody><tr><td>No matching records found.</td></tr></tbody>";
+        return;
+      }
+      const cols = Object.keys(rows[0]);
+      const thead = "<thead><tr>" + cols.map(c => `<th>${c}</th>`).join("") + "</tr></thead>";
+      const tbody = "<tbody>" + rows.map(r => {
+        return "<tr>" + cols.map(c => {
+          const val = r[c];
+          if (c === "Data_Issue_Flag") return `<td><span class="flag-pill">${val}</span></td>`;
+          return `<td>${val}</td>`;
+        }).join("") + "</tr>";
+      }).join("") + "</tbody>";
+      dataTable.innerHTML = thead + tbody;
+    }
+
+    function updateDashboard() {
+      const filtered = getFilteredCleaned();
+
+      document.getElementById("kpiRaw").textContent = DATA.kpis.raw_count;
+      document.getElementById("kpiCleaned").textContent = filtered.length;
+      document.getElementById("kpiUsableSub").textContent = `${DATA.kpis.usable_pct}% of raw (${DATA.kpis.cleaned_count} total cleaned)`;
+      document.getElementById("kpiFlagged").textContent = DATA.kpis.flagged_count;
+      document.getElementById("kpiDups").textContent = DATA.kpis.duplicates_removed;
+
+      const avgTeach = filtered.length
+        ? (filtered.reduce((a, r) => a + Number(r.Teaching_Rating), 0) / filtered.length).toFixed(2)
+        : "0.00";
+      const avgCampus = filtered.length
+        ? (filtered.reduce((a, r) => a + Number(r.Campus_Facilities_Rating), 0) / filtered.length).toFixed(2)
+        : "0.00";
+      document.getElementById("kpiTeachAvg").textContent = avgTeach;
+      document.getElementById("kpiCampusAvg").textContent = avgCampus;
+
+      // Update department chart
+      const deptCounts = {};
+      depts.forEach(d => deptCounts[d] = 0);
+      filtered.forEach(r => deptCounts[r.Department] = (deptCounts[r.Department] || 0) + 1);
+      deptChart.data.labels = Object.keys(deptCounts);
+      deptChart.data.datasets[0].data = Object.values(deptCounts);
+      deptChart.update();
+
+      // Update satisfaction chart
+      const satCounts = {};
+      satOrder.forEach(s => satCounts[s] = 0);
+      filtered.forEach(r => satCounts[r.Satisfaction_Level] = (satCounts[r.Satisfaction_Level] || 0) + 1);
+      satChart.data.datasets[0].data = satOrder.map(s => satCounts[s]);
+      satChart.update();
+
+      // Update table
+      if (activeTab === "cleaned") renderTable(filtered);
+      else if (activeTab === "flagged") renderTable(DATA.flagged);
+      else renderTable(DATA.dq_report);
+    }
+
+    deptFilter.addEventListener("change", updateDashboard);
+    satFilter.addEventListener("change", updateDashboard);
+    yearFilter.addEventListener("change", updateDashboard);
+    searchInput.addEventListener("input", updateDashboard);
+    resetBtn.addEventListener("click", () => {
+      deptFilter.value = "ALL";
+      satFilter.value = "ALL";
+      yearFilter.value = "ALL";
+      searchInput.value = "";
+      updateDashboard();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTab = btn.dataset.tab;
+        updateDashboard();
+      });
+    });
+
+    updateDashboard();
+  </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+STUDENT SURVEY — DATA UNDERSTANDING REPORT
+=================================================================
+Generated on    : 2026-11-28 14:43:38
+Source file     : raw_student_survey.csv
+Dataset shape   : 150 rows × 10 columns
+
+COLUMN DATA TYPES:
+Student_ID                      str
+Age                         float64
+Gender                          str
+Department                      str
+Year_of_Study               float64
+Satisfaction_Level              str
+Course_Feedback                 str
+Teaching_Rating             float64
+Campus_Facilities_Rating    float64
+Response_Date                   str
+
+MISSING VALUES:
+                          Missing Count  Missing %
+Student_ID                            0       0.00
+Age                                   1       0.67
+Gender                                2       1.33
+Department                            1       0.67
+Year_of_Study                         2       1.33
+Satisfaction_Level                    2       1.33
+Course_Feedback                       2       1.33
+Teaching_Rating                       2       1.33
+Campus_Facilities_Rating              2       1.33
+Response_Date                         1       0.67
+
+Total missing cells: 15
+
+BASIC STATISTICS:
+              Age  Year_of_Study  Teaching_Rating  Campus_Facilities_Rating
+count  149.000000     148.000000       148.000000                148.000000
+mean    21.469799       2.594595         3.702703                  2.952703
+std      2.188906       1.086953         8.034331                  1.587941
+min     18.000000       1.000000        -1.000000                 -2.000000
+25%     20.000000       2.000000         2.000000                  2.000000
+50%     21.000000       3.000000         3.000000                  3.000000
+75%     23.000000       3.250000         4.000000                  4.000000
+max     25.000000       4.000000        99.000000                 10.000000
+
+DUPLICATE ROWS: 4
+
+UNIQUE VALUES IN CATEGORICAL COLUMNS:
+
+  Gender: ['Male', 'Other', 'Female']
+
+  Department: ['Electronics', 'Computer Science', 'computer science', 'Mechanical', 'Information Science', 'Civil', 'COMPUTER SCIENCE', 'CS', 'information science', 'ISE', 'Information science', 'electronics', 'ECE', 'mechanical ', 'CIVIL']
+
+  Year_of_Study: [np.float64(2.0), np.float64(1.0), np.float64(4.0), np.float64(3.0)]
+
+  Satisfaction_Level: ['Satisfied', 'Neutral', 'Very Dissatisfied', 'Very Satisfied', 'very satisfied', 'Dissatisfied', 'SATISFIED', 'satisfied ', 'Neutral ', 'dissatisfied', 'Very Dissatisfied ', 'Neutal', 'Satisfd']
+
+  Course_Feedback: ['Need more practical sessions', 'Very helpful faculty', 'Great learning experience', 'Very well organized', 'Satisfactory overall', 'Excellent course content', 'Needs improvement', 'More resources needed', 'Average course structure', 'Good teaching methods']
